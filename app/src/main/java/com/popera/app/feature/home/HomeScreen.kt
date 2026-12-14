@@ -1,44 +1,74 @@
 package com.popera.app.feature.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.LocalMovies
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Theaters
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.popera.app.core.data.CatalogRepository
+import com.popera.app.core.model.CategoryId
 import com.popera.app.core.model.GameDefinition
-import com.popera.app.ui.components.GameSummaryCard
-import com.popera.app.ui.components.PoperaCard
-import com.popera.app.ui.components.PoperaSectionHeader
+import com.popera.app.ui.theme.CategoryGamesColor
+import com.popera.app.ui.theme.CategoryMoviesColor
+import com.popera.app.ui.theme.CategoryMusicColor
 import com.popera.app.ui.theme.PoperaCoral
+import com.popera.app.ui.theme.PoperaCyan
+import com.popera.app.ui.theme.PoperaGold
 import com.popera.app.ui.theme.PoperaViolet
+
+private data class HomePartyOption(
+    val categoryId: CategoryId,
+    val windowTitle: String,
+    val buttonLabel: String,
+    val subtitle: String,
+    val primaryColor: Color,
+    val secondaryColor: Color,
+    val mainIcon: ImageVector,
+    val badgeIcon: ImageVector
+)
 
 @Composable
 fun HomeScreen(
@@ -49,8 +79,38 @@ fun HomeScreen(
     onSelectGameForMatch: (GameDefinition) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val availableGames = catalogRepository.getAvailableGames()
-    val allGames = catalogRepository.getGames()
+    val partyOptions = listOf(
+        HomePartyOption(
+            categoryId = CategoryId.MUSIC,
+            windowTitle = "Party de Música",
+            buttonLabel = "Jogar Música",
+            subtitle = "Hits, artistas e desafios sonoros",
+            primaryColor = CategoryMusicColor,
+            secondaryColor = PoperaCoral,
+            mainIcon = Icons.Rounded.Headphones,
+            badgeIcon = Icons.Rounded.MusicNote
+        ),
+        HomePartyOption(
+            categoryId = CategoryId.VIDEOGAMES,
+            windowTitle = "Party de Games",
+            buttonLabel = "Jogar Games",
+            subtitle = "Franquias, fases e nostalgia gamer",
+            primaryColor = CategoryGamesColor,
+            secondaryColor = PoperaCyan,
+            mainIcon = Icons.Rounded.SportsEsports,
+            badgeIcon = Icons.Rounded.Star
+        ),
+        HomePartyOption(
+            categoryId = CategoryId.MOVIES,
+            windowTitle = "Party de Filmes",
+            buttonLabel = "Jogar Filmes",
+            subtitle = "Cenas icônicas, trilhas e cinema",
+            primaryColor = CategoryMoviesColor,
+            secondaryColor = PoperaGold,
+            mainIcon = Icons.Rounded.Theaters,
+            badgeIcon = Icons.Rounded.LocalMovies
+        )
+    )
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -58,136 +118,210 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
-            HeroBanner(
-                playerName = playerName,
-                onStartMatchClick = onStartMatchClick,
-                onExploreGamesClick = onExploreGamesClick
-            )
-        }
-
-        item {
-            PoperaSectionHeader(
-                title = "Jogos disponíveis agora",
-                subtitle = "Exemplos demonstrativos prontos para testar o fluxo de partida"
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Olá, $playerName!",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "O que vamos jogar hoje?",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Escolha um tema de cultura pop para reunir o grupo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
         }
 
         item {
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp)
             ) {
-                items(availableGames, key = { it.id }) { game ->
-                    val category = catalogRepository.getCategoryById(game.categoryId)
-                    GameSummaryCard(
-                        game = game,
-                        categoryName = category?.name ?: "Cultura Pop",
-                        categoryColor = Color(category?.accentColorHex ?: 0xFFFF4D6D),
-                        onClick = { onSelectGameForMatch(game) },
-                        modifier = Modifier.width(290.dp)
+                items(partyOptions, key = { it.categoryId.name }) { option ->
+                    PartyWindowCard(
+                        option = option,
+                        onClick = {
+                            val matchingGame = catalogRepository
+                                .getGamesByCategory(option.categoryId)
+                                .firstOrNull()
+                            if (matchingGame != null) {
+                                onSelectGameForMatch(matchingGame)
+                            } else {
+                                onStartMatchClick()
+                            }
+                        }
                     )
                 }
             }
         }
 
         item {
-            PoperaSectionHeader(
-                title = "Destaques e próximos modos",
-                subtitle = "Acompanhe o que está em desenvolvimento no catálogo"
-            )
-        }
-
-        items(allGames, key = { "highlight_${it.id}" }) { game ->
-            val category = catalogRepository.getCategoryById(game.categoryId)
-            PoperaCard(
-                onClick = { onSelectGameForMatch(game) },
-                modifier = Modifier.fillMaxWidth()
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = null,
-                        tint = Color(category?.accentColorHex ?: 0xFFFFC83D)
-                    )
                     Text(
-                        text = game.title,
+                        text = "Todos jogam juntos no mesmo ambiente!",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(onClick = onStartMatchClick) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Configurar partida")
+                        }
+                        OutlinedButton(onClick = onExploreGamesClick) {
+                            Text("Ver catálogo")
+                        }
+                    }
                 }
-                Text(
-                    text = "${category?.name ?: "Geral"} • ${game.availability.label}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
             }
         }
     }
 }
 
 @Composable
-private fun HeroBanner(
-    playerName: String,
-    onStartMatchClick: () -> Unit,
-    onExploreGamesClick: () -> Unit
+private fun PartyWindowCard(
+    option: HomePartyOption,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        PoperaViolet.copy(alpha = 0.85f),
-                        PoperaCoral.copy(alpha = 0.9f)
-                    )
-                )
-            )
-            .padding(20.dp)
+    Column(
+        modifier = modifier.width(230.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column {
-            Text(
-                text = "Olá, $playerName",
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.9f)
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "Popera",
-                style = MaterialTheme.typography.displaySmall,
-                color = Color.White
-            )
-            Text(
-                text = "Party game local de cultura pop para reunir amigos em desafios de música, filmes, séries e videogames.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.92f),
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
-                    onClick = onStartMatchClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color(0xFF161826)
+        // Janela ilustrada estilo Party Hub
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(0.95f)
+                .clip(RoundedCornerShape(26.dp))
+                .clickable(onClick = onClick),
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(2.dp, option.primaryColor.copy(alpha = 0.75f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                option.primaryColor.copy(alpha = 0.25f),
+                                option.secondaryColor.copy(alpha = 0.12f),
+                                MaterialTheme.colorScheme.surface
+                            )
+                        )
                     )
-                ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Iniciar partida")
+            ) {
+                // Elementos decorativos de fundo (figuras geométricas divertidas)
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(
+                        color = option.primaryColor.copy(alpha = 0.14f),
+                        radius = size.minDimension * 0.28f,
+                        center = Offset(size.width * 0.82f, size.height * 0.28f)
+                    )
+                    drawCircle(
+                        color = option.secondaryColor.copy(alpha = 0.14f),
+                        radius = size.minDimension * 0.22f,
+                        center = Offset(size.width * 0.18f, size.height * 0.78f)
+                    )
                 }
-                OutlinedButton(
-                    onClick = onExploreGamesClick,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color.White
-                    )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Explorar jogos")
+                    // Faixa de título no topo da janela
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = option.primaryColor
+                    ) {
+                        Text(
+                            text = option.windowTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+
+                    // Figura demonstrativa central
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(CircleShape)
+                            .background(option.primaryColor.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = option.mainIcon,
+                            contentDescription = option.windowTitle,
+                            tint = option.primaryColor,
+                            modifier = Modifier.size(54.dp)
+                        )
+                    }
+
+                    Text(
+                        text = option.subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
+        }
+
+        // Botão grande colorido de entrada abaixo da janela
+        Button(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = option.primaryColor,
+                contentColor = Color.White
+            )
+        ) {
+            Icon(
+                imageVector = option.badgeIcon,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = option.buttonLabel,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
