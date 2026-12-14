@@ -2,6 +2,7 @@ package com.popera.app.feature.home
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -57,16 +59,17 @@ private data class HomePartyOption(
     val windowTitle: String,
     val buttonLabel: String,
     @DrawableRes val characterDrawable: Int,
-    val bannerColor: Color,
+    val bannerSoftColor: Color,
     val buttonStartColor: Color,
     val buttonEndColor: Color,
     val buttonBadgeColor: Color,
     val badgeIcon: ImageVector
 )
 
-// Cores alinhadas ao esquema visual da referência
-private val BgTopCream = Color(0xFFFAF6D2)
-private val BgBottomMint = Color(0xFFD8F8EE)
+// Gradiente leve pastel para o fundo
+private val BgTopPastel = Color(0xFFFCF8DB)
+private val BgMidPastel = Color(0xFFE6FBF3)
+private val BgBottomPastel = Color(0xFFD9F7FA)
 private val FooterTextDark = Color(0xFF232734)
 
 @Composable
@@ -84,10 +87,10 @@ fun HomeScreen(
             windowTitle = "Party de Música",
             buttonLabel = "Jogar Música",
             characterDrawable = R.drawable.char_music,
-            bannerColor = Color(0xFF2D74F5),
-            buttonStartColor = Color(0xFF1A5CE0),
-            buttonEndColor = Color(0xFF74A8FF),
-            buttonBadgeColor = Color(0xFF1447B8),
+            bannerSoftColor = Color(0xFF74AEFF),
+            buttonStartColor = Color(0xFF4C8DFF),
+            buttonEndColor = Color(0xFF9AC3FF),
+            buttonBadgeColor = Color(0xFF286BE6),
             badgeIcon = Icons.Rounded.MusicNote
         ),
         HomePartyOption(
@@ -95,10 +98,10 @@ fun HomeScreen(
             windowTitle = "Party de Games",
             buttonLabel = "Jogar Games",
             characterDrawable = R.drawable.char_games,
-            bannerColor = Color(0xFF5ED63A),
-            buttonStartColor = Color(0xFFE08500),
-            buttonEndColor = Color(0xFFFFBC6B),
-            buttonBadgeColor = Color(0xFFC26D00),
+            bannerSoftColor = Color(0xFF7BE060),
+            buttonStartColor = Color(0xFFF29E38),
+            buttonEndColor = Color(0xFFFFCF8B),
+            buttonBadgeColor = Color(0xFFD97E14),
             badgeIcon = Icons.Rounded.SportsEsports
         ),
         HomePartyOption(
@@ -106,10 +109,10 @@ fun HomeScreen(
             windowTitle = "Party de Filmes",
             buttonLabel = "Jogar Filmes",
             characterDrawable = R.drawable.char_movies,
-            bannerColor = Color(0xFFF49AC1),
-            buttonStartColor = Color(0xFFE03824),
-            buttonEndColor = Color(0xFFFF8875),
-            buttonBadgeColor = Color(0xFFB82414),
+            bannerSoftColor = Color(0xFFF7B2D1),
+            buttonStartColor = Color(0xFFF0604D),
+            buttonEndColor = Color(0xFFFFA596),
+            buttonBadgeColor = Color(0xFFD93F2B),
             badgeIcon = Icons.Rounded.LocalMovies
         )
     )
@@ -119,7 +122,7 @@ fun HomeScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(BgTopCream, BgBottomMint)
+                    colors = listOf(BgTopPastel, BgMidPastel, BgBottomPastel)
                 )
             )
     ) {
@@ -136,7 +139,7 @@ fun HomeScreen(
                     Text(
                         text = "Olá, $playerName!",
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFF1A5CE0)
+                        color = Color(0xFF286BE6)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -195,7 +198,7 @@ fun HomeScreen(
                             Button(
                                 onClick = onStartMatchClick,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF1A5CE0),
+                                    containerColor = Color(0xFF286BE6),
                                     contentColor = Color.White
                                 )
                             ) {
@@ -230,7 +233,7 @@ private fun PartyWindowCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Quadrinho com bordas arredondadas e personagem ilustrado
+        // Quadrinho com topo arqueado suave e personagem ilustrado
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -249,70 +252,112 @@ private fun PartyWindowCard(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Faixa superior colorida com o título do modo
+                // Faixa superior arqueada com cor suave
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(option.bannerColor.copy(alpha = 0.92f))
-                        .padding(vertical = 8.dp, horizontal = 12.dp),
+                        .height(54.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val path = Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(size.width, size.height * 0.78f)
+                            quadraticTo(
+                                size.width * 0.5f,
+                                size.height * 1.12f,
+                                0f,
+                                size.height * 0.78f
+                            )
+                            close()
+                        }
+                        drawPath(
+                            path = path,
+                            color = option.bannerSoftColor.copy(alpha = 0.94f)
+                        )
+                    }
                     Text(
                         text = option.windowTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 4.dp, start = 12.dp, end = 12.dp)
                     )
                 }
             }
         }
 
-        // Botão retangular colorido com badge de ícone à esquerda (estilo da foto)
+        // Botão inferior com gradiente suave e curvatura mais forte na esquerda
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .clickable(onClick = onClick),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(10.dp),
             shadowElevation = 3.dp,
-            border = BorderStroke(1.5.dp, option.buttonBadgeColor)
+            border = BorderStroke(1.2.dp, option.buttonBadgeColor.copy(alpha = 0.7f))
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(option.buttonStartColor, option.buttonEndColor)
                         )
-                    ),
-                verticalAlignment = Alignment.CenterVertically
+                    )
             ) {
-                Box(
+                // Curvatura mais forte na esquerda para o badge do ícone
+                Canvas(
                     modifier = Modifier
-                        .width(54.dp)
+                        .width(68.dp)
                         .fillMaxHeight()
-                        .background(option.buttonBadgeColor),
-                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = option.badgeIcon,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(28.dp)
+                    val path = Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width * 0.76f, 0f)
+                        quadraticTo(
+                            size.width * 1.08f,
+                            size.height * 0.5f,
+                            size.width * 0.76f,
+                            size.height
+                        )
+                        lineTo(0f, size.height)
+                        close()
+                    }
+                    drawPath(path = path, color = option.buttonBadgeColor)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(56.dp)
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = option.badgeIcon,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                    Text(
+                        text = option.buttonLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp)
                     )
                 }
-                Text(
-                    text = option.buttonLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp)
-                )
             }
         }
     }
